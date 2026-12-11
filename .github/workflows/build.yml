@@ -23,10 +23,12 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Oyun dosyasını www klasörüne koy
+      - name: Oyun ve reklam dosyalarını www klasörüne koy
         run: |
           mkdir -p www
           cp "$(ls -S *.html | head -n 1)" www/index.html
+          cp ads.js www/ads.js
+          sed -i 's#</body>#<script src="ads.js"></script></body>#' www/index.html
 
       - name: Paketleri kur
         run: npm install
@@ -36,9 +38,10 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Ekranı dikey kilitle
+      - name: Manifest ayarları (dikey kilit + AdMob uygulama kimliği)
         run: |
           sed -i 's/<activity/<activity android:screenOrientation="portrait"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's#</application>#<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/></application>#' android/app/src/main/AndroidManifest.xml
 
       - name: APK derle
         working-directory: android
