@@ -3,8 +3,9 @@
   var INTERSTITIAL_ID = 'ca-app-pub-3940256099942544/1033173712';
   var REWARDED_ID = 'ca-app-pub-3940256099942544/5224354917';
   var AD_EVERY_N_RUNS = 2;
-  var BONUS_DMG = 1.25;
-  var BONUS_HP = 130;
+  var BONUS_DMG = 1.5;
+  var BONUS_HP = 150;
+  var BONUS_SPEED = 1.2;
 
   var AdMob = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
   if (!AdMob) return;
@@ -22,6 +23,13 @@
     AdMob.prepareRewardVideoAd({ adId: REWARDED_ID, isTesting: TEST_MODE })
       .then(function () { rewReady = true; refreshUi(); })
       .catch(function () { rewReady = false; refreshUi(); setTimeout(prepareRew, 30000); });
+  }
+  function toast(msg) {
+    var d = document.createElement('div');
+    d.textContent = msg;
+    d.style.cssText = 'position:fixed;top:14%;left:50%;transform:translateX(-50%);z-index:99999;background:rgba(0,0,0,.88);color:#fde047;border:2px solid #fde047;border-radius:12px;padding:10px 16px;font:800 14px sans-serif;text-align:center;pointer-events:none;max-width:90%';
+    document.body.appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 4500);
   }
   function giveReward() {
     if (rewardCb) { var f = rewardCb; rewardCb = null; f(); }
@@ -95,12 +103,16 @@
       gameState = 'playing';
       updateHud();
       setTimeout(function () { reviving = false; refreshUi(); }, 0);
+      toast('\u2764 CANLANDIN!');
     });
   });
 
   bonusBtn.addEventListener('click', function () {
     if (bonusArmed) return;
-    showRewarded(function () { bonusArmed = true; refreshUi(); });
+    showRewarded(function () {
+      bonusArmed = true; refreshUi();
+      toast('\u2714 G\u00FC\u00E7l\u00FC ba\u015Flang\u0131\u00E7 haz\u0131r! Oyuna ba\u015Flay\u0131nca aktif olacak.');
+    });
   });
 
   var origResetGame = resetGame;
@@ -111,8 +123,10 @@
       player.dmgMult *= BONUS_DMG;
       player.maxHp = BONUS_HP;
       player.hp = BONUS_HP;
+      player.speed = player.speed * BONUS_SPEED;
       updateHud();
       refreshUi();
+      toast('\u26A1 G\u00DC\u00C7L\u00DC BA\u015ELANGI\u00C7 AKT\u0130F: +%50 hasar, +%50 can, +%20 h\u0131z');
     }
   };
 
