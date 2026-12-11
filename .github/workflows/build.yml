@@ -26,7 +26,7 @@ jobs:
       - name: Oyun dosyasını www klasörüne koy
         run: |
           mkdir -p www
-          cp index.html www/index.html
+          cp "$(ls -S *.html | head -n 1)" www/index.html
 
       - name: Paketleri kur
         run: npm install
